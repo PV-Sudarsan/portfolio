@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.preview/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+
+# originals and copies that the site does not need
+/Sudarsan_Resume.pdf
+/SUDARSAN.jpeg
+/backup/

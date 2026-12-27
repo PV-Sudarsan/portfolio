@@ -1,0 +1,676 @@
+/* What both views share: colours, type, the header, the curtain, an open project. */
+
+:root {
+  --void: #05030b;
+  --ink: #0d0719;
+  --steel: #2a2338;
+  --violet: #8f1fff;
+  --hot: #b45cff;
+  --lilac: #b98cff; /* violet that is still readable at small sizes */
+  --pale: #e7d6ff;
+  --text: #cfc0ea;
+  --dim: #a392c4;
+  --red: #ff1f3d; /* the attack, and nothing else */
+
+  /* and clear of the camera of a phone on its side */
+  --pad: max(clamp(1.25rem, 4.2vw, 4.5rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --slam: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  background: var(--void);
+  color: var(--text);
+  color-scheme: dark;
+  scrollbar-color: #4a3a70 var(--void);
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%; /* second, or the build throws it away */
+}
+body {
+  overflow-x: clip;
+  font: 400 1.0625rem/1.55 var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3 {
+  color: var(--pale);
+  font-family: var(--font-display), 'Arial Black', sans-serif;
+  font-weight: 900;
+  font-stretch: 78%;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+p,
+dd {
+  text-wrap: pretty;
+}
+ul,
+ol {
+  padding: 0;
+  list-style-type: ''; /* no bullets, and still a list to screen readers */
+}
+dd {
+  margin: 0;
+}
+a {
+  color: inherit;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+::selection {
+  background: var(--violet);
+  color: #fff;
+}
+:focus-visible {
+  outline: 3px solid var(--pale);
+  outline-offset: 4px;
+}
+main:focus,
+[data-stop][tabindex='-1']:focus,
+section[tabindex='-1']:focus,
+#experience:focus,
+#pages:focus {
+  outline: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: fixed;
+  top: 0.75rem;
+  left: var(--pad);
+  z-index: 70;
+  padding: 0.7rem 1.1rem;
+  background: var(--pale);
+  color: var(--void);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip:focus {
+  transform: none;
+}
+
+/* ---------- buttons ---------- */
+
+.btn,
+.tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3rem;
+  padding: 0.2rem 1.4rem 0;
+  background: var(--violet);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+.btn-quiet {
+  background: rgb(231 214 255 / 0.13);
+  color: var(--pale);
+}
+.tool {
+  min-height: 2.75rem;
+  padding: 0.15rem 1rem 0;
+  background: rgb(20 11 40 / 0.78);
+  color: var(--pale);
+  font-size: 0.97rem;
+  font-weight: 500;
+}
+/* a finger leaves no hover behind: phones would keep the button lit until the next tap */
+@media (hover: hover) {
+  .btn:hover,
+  .tool:hover {
+    background: var(--pale);
+    color: var(--void);
+  }
+}
+.btn:active,
+.tool:active {
+  background: var(--pale);
+  color: var(--void);
+  transform: translateY(1px);
+}
+
+/* held down, it fills up; full, the shield falls */
+.raise {
+  position: relative;
+  display: inline-block;
+  align-self: flex-start;
+  min-height: 3.4rem;
+  margin-top: 1.6rem;
+  padding: 0.35rem 1.7rem 0.2rem;
+  overflow: clip;
+  background: rgb(20 11 40 / 0.86);
+  box-shadow: inset 0 0 0 2px var(--hot);
+  color: #fff;
+  font-weight: 600;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.raise::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--violet);
+  transform: scaleX(var(--raise, 0));
+  transform-origin: 0 50%;
+}
+.raise span {
+  position: relative;
+}
+@media (hover: hover) {
+  .raise:hover {
+    box-shadow: inset 0 0 0 3px var(--pale);
+  }
+}
+html:not(.js) .raise {
+  display: none;
+}
+
+/* ---------- header ---------- */
+
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 0.8rem var(--pad);
+}
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1.75rem;
+  z-index: -1;
+  background: linear-gradient(rgb(5 3 11 / 0.86), rgb(5 3 11 / 0.5) 55%, transparent);
+  pointer-events: none;
+}
+.bar-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--pale);
+  font: 900 1.12rem/1 var(--font-display), sans-serif;
+  font-stretch: 118%;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bar-pages {
+  margin-left: auto;
+}
+.bar-pages ul {
+  display: flex;
+  gap: 1.7rem;
+}
+.bar-pages a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: none;
+  transition: color 0.18s;
+}
+.bar-pages a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0.35rem;
+  height: 3px;
+  background: var(--hot);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.35s var(--out);
+}
+.bar-pages a:hover,
+.bar-pages a[aria-current] {
+  color: #fff;
+}
+.bar-pages a[aria-current]::after {
+  transform: none;
+}
+.bar-tools {
+  display: flex;
+  gap: 0.5rem;
+}
+.tool-menu {
+  display: none;
+}
+html:not(.js) .bar-tools {
+  display: none;
+}
+.tool-view {
+  gap: 0.28em;
+}
+.tool-view:disabled {
+  visibility: hidden;
+}
+
+.eq {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 14px;
+}
+.eq i {
+  width: 3px;
+  height: 100%;
+  background: currentColor;
+  transform: scaleY(0.22);
+}
+.eq.is-on i {
+  animation: eq 0.9s ease-in-out infinite alternate;
+}
+.eq.is-on i:nth-child(2) {
+  animation-delay: -0.55s;
+}
+.eq.is-on i:nth-child(3) {
+  animation-delay: -0.25s;
+}
+@keyframes eq {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* in em: with larger letters set in the browser the header has to fold up earlier */
+@media (max-width: 60em) {
+  .bar {
+    gap: 0.75rem;
+  }
+  .tool-menu {
+    display: inline-flex;
+  }
+  html:not(.js) .bar-pages {
+    display: block;
+  }
+  .js .bar-pages {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    display: grid;
+    align-content: center;
+    margin: 0;
+    padding: 5rem var(--pad) 2rem;
+    overflow-y: auto;
+    background: var(--void);
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.2s,
+      visibility 0s 0.2s;
+  }
+  .js .is-open .bar-pages {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.2s;
+  }
+  .js .bar-pages ul {
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+  .js .bar-pages a {
+    min-height: 0;
+    padding: 0.35rem 0;
+    color: var(--pale);
+    font: 900 clamp(1.5rem, min(11.5vw, 8vh), 4rem) / 1.02 var(--font-display), sans-serif;
+    font-stretch: 78%;
+  }
+  .js .bar-pages a::after {
+    display: none;
+  }
+  .js .bar-pages a[aria-current] {
+    color: var(--hot);
+  }
+  .bar-tools {
+    margin-left: auto;
+  }
+}
+@media (max-width: 30em) {
+  /* with larger letters set in the browser, the buttons take a second line instead of leaving the screen */
+  .bar {
+    flex-wrap: wrap;
+    row-gap: 0.35rem;
+  }
+  .bar-tools {
+    gap: 0.35rem;
+  }
+  .tool {
+    padding-inline: 0.75rem;
+  }
+  /* the bars alone; the word stays for screen readers */
+  .tool-sound {
+    width: 2.75rem;
+    padding: 0;
+  }
+  .tool-sound > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 25.5em) {
+  .bar-name {
+    font-size: 1rem;
+    font-stretch: 100%;
+  }
+  .tool {
+    padding-inline: 0.65rem;
+  }
+}
+@media (max-width: 21.25em) {
+  .bar {
+    gap: 0.5rem;
+  }
+  .bar-name {
+    font-stretch: 72%;
+  }
+  .tool {
+    padding-inline: 0.5rem;
+  }
+}
+
+/* ---------- the curtain ---------- */
+
+.curtain {
+  display: none;
+}
+.js .curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  background: #000;
+  /* if the scripts never arrive, the page still opens */
+  animation: give-up 0s 20s forwards;
+}
+/* once they are here, they decide when it goes up */
+.is-waiting .curtain {
+  animation: none;
+}
+.js .curtain.is-up {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.55s ease-out,
+    visibility 0s 0.55s;
+}
+/* the ring closes as the scene gets ready. Size and place are those of the eclipse in the first second: loadingRing() in lib/entry.ts */
+.curtain-ring {
+  --p: 0;
+  --turn: calc(var(--p) * 360deg);
+  position: absolute;
+  top: 50lvh;
+  left: 50%;
+  width: calc(min(54lvh, 72vw) * 1.9);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  /* the rim lies at 1 / 1.9 of the box; its light falls outward only, because the middle of an eclipse is black */
+  background:
+    radial-gradient(closest-side, transparent 52.2%, var(--pale) 52.55% 52.85%, transparent 53.3%),
+    radial-gradient(closest-side, transparent 52.6%, rgb(180 92 255 / 0.6) 53%, rgb(143 31 255 / 0.2) 61%, transparent 88%);
+  mask: conic-gradient(#000 var(--turn), rgb(0 0 0 / 0.14) calc(var(--turn) + 4deg));
+}
+@keyframes give-up {
+  to {
+    visibility: hidden;
+  }
+}
+.is-waiting,
+.is-waiting body {
+  overflow: hidden;
+}
+
+/* ---------- how far along you are ---------- */
+
+.track {
+  position: fixed;
+  inset: 18vh 0.9rem 18vh auto;
+  z-index: 30;
+  width: 3px;
+  background: rgb(231 214 255 / 0.16);
+}
+.track span {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 11px;
+  height: 28px;
+  background: linear-gradient(90deg, #6a16c4 0 1px, transparent 1px 3px) 0 0 / 3px 100% var(--violet);
+  outline: 2px solid var(--void);
+  transform: translateY(calc(var(--at, 0) * (64vh - 28px)));
+}
+@media (max-width: 60em) {
+  .track {
+    display: none;
+  }
+}
+
+/* ---------- an open project ---------- */
+
+.project {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--void);
+  color: var(--text);
+}
+.project[open] {
+  animation: project-in 0.35s ease-out;
+}
+@keyframes project-in {
+  from {
+    opacity: 0;
+  }
+}
+.project-in {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: 100%;
+  padding: 5.5rem var(--pad) clamp(1.5rem, 5vh, 3.5rem);
+}
+.project-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.project-in::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(transparent 34%, rgb(5 3 11 / 0.55) 60%, rgb(5 3 11 / 0.95) 88%),
+    linear-gradient(rgb(5 3 11 / 0.6), transparent 16%);
+}
+.project-text,
+.project-nav {
+  position: relative;
+  z-index: 2;
+}
+.project-text h2 span {
+  white-space: nowrap;
+}
+.project-text h2 {
+  max-width: 16ch;
+  font-size: clamp(2.6rem, min(8vw, 14vh), 8.5rem);
+}
+.project-field {
+  color: var(--lilac);
+  font-weight: 600;
+}
+.project-line {
+  max-width: 44ch;
+  margin-top: 0.9rem;
+  color: var(--pale);
+  font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+  line-height: 1.4;
+}
+.project-text .btn {
+  margin-top: 1.5rem;
+}
+.project-nav {
+  position: fixed;
+  top: 0.8rem;
+  right: var(--pad);
+  display: flex;
+  gap: 0.5rem;
+}
+.project-close {
+  background: var(--violet);
+  color: #fff;
+}
+/* where there is nothing to scroll, many browsers hand the movement to the page behind. So there is always one pixel, and a mouse finds that page locked */
+@media (pointer: coarse) {
+  .project-in {
+    min-height: calc(100% + 1px);
+  }
+}
+@media (pointer: fine) {
+  .film:has(.project[open]) {
+    overflow: hidden;
+  }
+}
+@media (max-width: 700px) {
+  .project-cover {
+    inset: 0 0 auto;
+    height: 62%;
+  }
+  .project-in::before {
+    background:
+      linear-gradient(transparent 26%, rgb(5 3 11 / 0.7) 48%, var(--void) 62%),
+      linear-gradient(rgb(5 3 11 / 0.6), transparent 16%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+/* high contrast on Windows: backgrounds are taken away, so shapes need a line or a colour of the system */
+@media (forced-colors: active) {
+  .btn,
+  .tool,
+  .raise {
+    border: 1px solid;
+  }
+  .eq i {
+    background: ButtonText;
+  }
+  .raise::before {
+    top: auto;
+    height: 0.35rem;
+    background: Highlight;
+  }
+}
+
+/* ---------- an address that does not exist ---------- */
+
+.lost {
+  display: grid;
+  align-content: center;
+  gap: 1.2rem;
+  min-height: 100svh;
+  padding: 2rem var(--pad);
+}
+.lost-number {
+  /* the drawing has a little air on both sides; this takes it out */
+  width: 102.8%;
+  max-width: none;
+  margin: 0 0 1.5rem -1.2%;
+  fill: var(--violet);
+}
+.lost h1 {
+  font-size: clamp(2rem, 5vw, 4.4rem);
+}
+
+/* ---------- the speed test, only at /?speed ---------- */
+
+.speed {
+  position: fixed;
+  z-index: 70;
+  color: var(--pale);
+}
+.speed-run {
+  inset: auto 0 1rem;
+  width: fit-content;
+  max-width: calc(100vw - 2rem);
+  margin-inline: auto;
+  padding: 0.5rem 1rem;
+  background: #000;
+}
+.speed-done {
+  inset: 0;
+  display: grid;
+  gap: 1rem;
+  align-content: center;
+  padding: 1.5rem var(--pad);
+  overflow: auto;
+  background: var(--void);
+}
+.speed-done textarea {
+  width: 100%;
+  max-width: 62rem;
+  padding: 1rem;
+  border: 1px solid var(--violet);
+  background: #000;
+  color: var(--pale);
+  font: 0.86rem / 1.5 ui-monospace, monospace;
+  white-space: pre;
+}
+.speed-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

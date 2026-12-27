@@ -1,0 +1,87 @@
+/*
+ * On paper, the same for both views: only the words, black on white. `all: revert` takes every style of the screen
+ * away again, so nothing here has to know what the views look like.
+ */
+
+@media print {
+  @page {
+    margin: 17mm 18mm;
+  }
+  html,
+  body {
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+  body {
+    font: 400 10.5pt/1.45 var(--font-body), system-ui, sans-serif !important;
+  }
+  :is(.skip, .bar, .curtain, .track, .world, .shade, .speed, dialog) {
+    display: none !important;
+  }
+
+  main,
+  main * {
+    all: revert !important;
+  }
+  main *::before,
+  main *::after {
+    content: none !important;
+  }
+  /* pictures, buttons, and what is said only to somebody who cannot see the photo */
+  main :is(svg, img, button, p.sr-only, [aria-hidden='true'], a[href^='#'], a[href$='.pdf']) {
+    display: none !important;
+  }
+
+  main :is(h1, h2, h3) {
+    margin: 1.5em 0 0.35em !important;
+    font-family: var(--font-display), 'Arial Black', sans-serif !important;
+    font-weight: 900 !important;
+    font-stretch: 88% !important;
+    line-height: 1.1 !important;
+    break-after: avoid !important;
+  }
+  main h1 {
+    margin-top: 0 !important;
+    font-size: 24pt !important;
+  }
+  main h2 {
+    font-size: 15pt !important;
+  }
+  main h3 {
+    margin-top: 1em !important;
+    font-size: 11.5pt !important;
+  }
+  main :is(p, dl, ul, ol) {
+    margin: 0 0 0.45em !important;
+  }
+  main :is(ul, ol) {
+    padding-left: 1.2em !important;
+  }
+  main :is(li, dd) {
+    margin: 0 0 0.15em !important;
+  }
+  main dt {
+    font-weight: 700 !important;
+    break-after: avoid !important;
+  }
+  main a {
+    color: #000 !important;
+  }
+  main .where span::before {
+    content: ', ' !important;
+  }
+  /* the skills run on in lines */
+  main li ul {
+    padding: 0 !important;
+  }
+  main li li {
+    display: inline !important;
+  }
+  main li li:not(:last-child)::after {
+    content: ', ' !important;
+  }
+  main a[href^='https://']::after {
+    content: ' (' attr(href) ')' !important;
+  }
+}
